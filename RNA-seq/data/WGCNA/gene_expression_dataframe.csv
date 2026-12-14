@@ -32,6 +32,6 @@ line96977_R3_1hr,3,blue ,sensitive,1
 line96093_R2_4hr,2,red,tolerant ,4
 line96197_R1_4hr,1,red,sensitive,4
 line96197_R3_4hr,3,red,sensitive,4
-line96943_R2_4h,2,blue,tolerant ,4
+line96943_R2_4hr,2,blue,tolerant ,4
 line96977_R1_4hr,1,blue ,sensitive,4
 line96977_R3_4hr,3,blue ,sensitive,4
