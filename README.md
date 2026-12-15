@@ -50,4 +50,6 @@ Input files for DESeq and WGCNA analyses of gene expression are in the RNA-seq/d
 
 Input files for GO analyses are in RNA-seq/data/GO analysis. These are lists of genes in QTL containing modules that can be analyzed for GO enrichment using GO_enrichment.R
 
+# 5) RNAseq
+
 haplotype_map_pairs.R visualizes the haplotype relationships between RIL pairs selected for RNA-seq. It requires HMM genotypes from the DSPR RILs (King et. al 2012, Genome Research) as an input.

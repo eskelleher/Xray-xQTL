@@ -1,0 +1,332 @@
+
+#Load required packages
+
+library(tidyverse)
+library(DESeq2)
+
+# Import Kallisto transcript abundance files
+# samples collected before treatment
+
+line96093_R1_0hr <- read.delim("96093-R1-0hr.tsv", header = TRUE, sep = "\t")
+line96093_R2_0hr <- read.delim("96093-R2-0hr.tsv", header = TRUE, sep = "\t")
+line96093_R3_0hr <- read.delim("96093-R3-0hr.tsv", header = TRUE, sep = "\t")
+
+line96197_R1_0hr <- read.delim("96197-R1-0hr.tsv", header = TRUE, sep = "\t")
+line96197_R2_0hr <- read.delim("96197-R2-0hr.tsv", header = TRUE, sep = "\t")
+line96197_R3_0hr <- read.delim("96197-R3-0hr.tsv", header = TRUE, sep = "\t")
+
+line96943_R1_0hr <- read.delim("96943-R1-0hr.tsv", header = TRUE, sep = "\t")
+line96943_R2_0hr <- read.delim("96943-R2-0hr.tsv", header = TRUE, sep = "\t")
+line96943_R3_0hr <- read.delim("96943-R3-0hr.tsv", header = TRUE, sep = "\t")
+
+line96977_R1_0hr <- read.delim("96977-R1-0hr.tsv", header = TRUE, sep = "\t")
+line96977_R2_0hr <- read.delim("96977-R2-0hr.tsv", header = TRUE, sep = "\t")
+line96977_R3_0hr <- read.delim("96977-R3-0hr.tsv", header = TRUE, sep = "\t")
+
+
+# samples collected 1 hr post treatment 
+line96093_R1_1hr <- read.delim("96093-R1-1hr.tsv", header = TRUE, sep = "\t")
+line96093_R2_1hr <- read.delim("96093-R2-1hr.tsv", header = TRUE, sep = "\t")
+line96093_R3_1hr <- read.delim("96093-R3-1hr.tsv", header = TRUE, sep = "\t")
+
+line96197_R1_1hr <- read.delim("96197-R1-1hr.tsv", header = TRUE, sep = "\t")
+line96197_R2_1hr <- read.delim("96197-R2-1hr.tsv", header = TRUE, sep = "\t")
+line96197_R3_1hr <- read.delim("96197-R3-1hr.tsv", header = TRUE, sep = "\t")
+
+line96943_R1_1hr <- read.delim("96943-R1-1hr.tsv", header = TRUE, sep = "\t")
+line96943_R2_1hr <- read.delim("96943-R2-1hr.tsv", header = TRUE, sep = "\t")
+line96943_R3_1hr <- read.delim("96943-R3-1hr.tsv", header = TRUE, sep = "\t")
+
+line96977_R1_1hr <- read.delim("96977-R1-1hr.tsv", header = TRUE, sep = "\t")
+line96977_R2_1hr <- read.delim("96977-R2-1hr.tsv", header = TRUE, sep = "\t")
+line96977_R3_1hr <- read.delim("96977-R3-1hr.tsv", header = TRUE, sep = "\t")
+
+
+# 4 hr
+line96093_R1_4hr <- read.delim("96093-R1-4hr.tsv", header = TRUE, sep = "\t")
+line96093_R2_4hr <- read.delim("96093-R2-4hr.tsv", header = TRUE, sep = "\t")
+line96093_R3_4hr <- read.delim("96093-R3-4hr.tsv", header = TRUE, sep = "\t")
+
+line96197_R1_4hr <- read.delim("96197-R1-4hr.tsv", header = TRUE, sep = "\t")
+line96197_R2_4hr <- read.delim("96197-R2-4hr.tsv", header = TRUE, sep = "\t")
+line96197_R3_4hr <- read.delim("96197-R3-4hr.tsv", header = TRUE, sep = "\t")
+
+line96943_R1_4hr <- read.delim("96943-R1-4hr.tsv", header = TRUE, sep = "\t")
+line96943_R2_4hr <- read.delim("96943-R2-4hr.tsv", header = TRUE, sep = "\t")
+line96943_R3_4hr <- read.delim("96943-R3-4hr.tsv", header = TRUE, sep = "\t")
+
+line96977_R1_4hr <- read.delim("96977-R1-4hr.tsv", header = TRUE, sep = "\t")
+line96977_R2_4hr <- read.delim("96977-R2-4hr.tsv", header = TRUE, sep = "\t")
+line96977_R3_4hr <- read.delim("96977-R3-4hr.tsv", header = TRUE, sep = "\t")
+
+
+# Extract transcript identifiers and estimated counts from each Kallisto output table.
+get_transcript_counts <- function(kallisto_df, sample_name) {
+  
+  counts <- kallisto_df %>%
+    dplyr::select(target_id, est_counts) %>%
+    dplyr::rename(!!sample_name := est_counts)
+  
+  return(counts)
+}
+
+# samples collected before treatment
+count1  <- get_transcript_counts(line96093_R1_0hr, "line96093_R1_0hr")
+count2  <- get_transcript_counts(line96093_R2_0hr, "line96093_R2_0hr")
+count3  <- get_transcript_counts(line96093_R3_0hr, "line96093_R3_0hr")
+
+count4  <- get_transcript_counts(line96197_R1_0hr, "line96197_R1_0hr")
+count5  <- get_transcript_counts(line96197_R2_0hr, "line96197_R2_0hr")
+count6  <- get_transcript_counts(line96197_R3_0hr, "line96197_R3_0hr")
+
+count7  <- get_transcript_counts(line96943_R1_0hr, "line96943_R1_0hr")
+count8  <- get_transcript_counts(line96943_R2_0hr, "line96943_R2_0hr")
+count9  <- get_transcript_counts(line96943_R3_0hr, "line96943_R3_0hr")
+
+count10 <- get_transcript_counts(line96977_R1_0hr, "line96977_R1_0hr")
+count11<- get_transcript_counts(line96977_R2_0hr, "line96977_R2_0hr")
+count12 <- get_transcript_counts(line96977_R3_0hr, "line96977_R3_0hr")
+
+
+# samples collected 1 hr post treatment 
+count13 <- get_transcript_counts(line96093_R1_1hr, "line96093_R1_1hr")
+count14 <- get_transcript_counts(line96093_R2_1hr, "line96093_R2_1hr")
+count15 <- get_transcript_counts(line96093_R3_1hr, "line96093_R3_1hr")
+
+count16 <- get_transcript_counts(line96197_R1_1hr, "line96197_R1_1hr")
+count17 <- get_transcript_counts(line96197_R2_1hr, "line96197_R2_1hr")
+count18 <- get_transcript_counts(line96197_R3_1hr, "line96197_R3_1hr")
+
+count19 <- get_transcript_counts(line96943_R1_1hr, "line96943_R1_1hr")
+count20 <- get_transcript_counts(line96943_R2_1hr, "line96943_R2_1hr")
+count21 <- get_transcript_counts(line96943_R3_1hr, "line96943_R3_1hr")
+
+count22 <- get_transcript_counts(line96977_R1_1hr, "line96977_R1_1hr")
+count23 <- get_transcript_counts(line96977_R2_1hr, "line96977_R2_1hr")
+count24 <- get_transcript_counts(line96977_R3_1hr, "line96977_R3_1hr")
+
+
+# samples collected 4 hrs post treatment 
+count25 <- get_transcript_counts(line96093_R1_4hr, "line96093_R1_4hr")
+count26 <- get_transcript_counts(line96093_R2_4hr, "line96093_R2_4hr")
+count27 <- get_transcript_counts(line96093_R3_4hr, "line96093_R3_4hr")
+
+count28 <- get_transcript_counts(line96197_R1_4hr, "line96197_R1_4hr")
+count29 <- get_transcript_counts(line96197_R2_4hr, "line96197_R2_4hr")
+count30 <- get_transcript_counts(line96197_R3_4hr, "line96197_R3_4hr")
+
+count31 <- get_transcript_counts(line96943_R1_4hr, "line96943_R1_4hr")
+count32 <- get_transcript_counts(line96943_R2_4hr, "line96943_R2_4hr")
+count33 <- get_transcript_counts(line96943_R3_4hr, "line96943_R3_4hr")
+
+count34 <- get_transcript_counts(line96977_R1_4hr, "line96977_R1_4hr")
+count35 <- get_transcript_counts(line96977_R2_4hr, "line96977_R2_4hr")
+count36 <- get_transcript_counts(line96977_R3_4hr, "line96977_R3_4hr")
+
+# Combine transcript-level count tables
+count_data_tx <- Reduce(
+  function(x, y) full_join(x, y, by = "target_id"),
+  list(
+    count1, count2, count3,
+    count4, count5, count6,
+    count7, count8, count9,
+    count10, count11, count12,
+    count13, count14, count15,
+    count16, count17, count18,
+    count19, count20, count21,
+    count22, count23, count24,
+    count25, count26, count27,
+    count28, count29, count30,
+    count31, count32, count33,
+    count34, count35, count36
+  )
+)
+
+# Replace missing values with 0
+count_data_tx[is.na(count_data_tx)] <- 0
+
+# Prepare transcript count matrix
+# Estimated counts are rounded to integers for DESeq2.
+tx_ids <- count_data_tx$target_id
+
+countData_tx <- as.matrix(
+  count_data_tx %>%
+    dplyr::select(-target_id)
+)
+
+rownames(countData_tx) <- tx_ids
+
+countData_tx <- round(countData_tx)
+storage.mode(countData_tx) <- "integer"
+
+# Import the sample metadata containing information about replicate, genetic background, allele, and time point.
+dataframe <- read_csv("gene_expression_dataframe.csv")
+
+colData <- column_to_rownames(dataframe, var = "...1")
+
+# Define experimental variables as factors.
+colData$Replicate <- factor(colData$Replicate)
+colData$Background <- factor(colData$Background)
+colData$Time <- factor(colData$Time)
+colData$Allele <- factor(colData$Allele)
+
+# Arrange metadata in the same order as the count matrix.
+colData <- colData[colnames(countData_tx), ]
+
+
+# Import the FlyBase transcript-to-gene mapping file.
+index <- read.csv(
+  "FlyBase-tx2gn-FULL.csv",
+  header = TRUE,
+  stringsAsFactors = FALSE
+)
+
+names(index) <- c("gene_id", "target_id")
+
+
+# Define genes within the QTL region
+qtl_genes <- c(
+  "FBgn0267429",
+  "FBgn0266692",
+  "FBgn0287184",
+  "FBgn0287183",
+  "FBgn0020660",
+  "FBgn0085612",
+  "FBgn0058160",
+  "FBgn0267985",
+  "FBgn0266690",
+  "FBgn0260469",
+  "FBgn0063670",
+  "FBgn0266691",
+  "FBgn0028697",
+  "FBgn0267983",
+  "FBgn0086533",
+  "FBgn0287182",
+  "FBgn0287613",
+  "FBgn0260987",
+  "FBgn0286758",
+  "FBgn0262789",
+  "FBgn0024804",
+  "FBgn0266687",
+  "FBgn0010247",
+  "FBgn0058182",
+  "FBgn0086917",
+  "FBgn0266747",
+  "FBgn0086378",
+  "FBgn0267431",
+  "FBgn0267797",
+  "FBgn0267798",
+  "FBgn0039987",
+  "FBgn0267430", "FBgn0085599", "FBgn0260997",
+  "FBgn0085804"
+)
+
+# Identify transcripts corresponding to genes in the QTL list.
+qtl_transcripts <- index %>%
+  filter(gene_id %in% qtl_genes) %>%
+  filter(target_id %in% rownames(countData_tx))
+
+
+
+# Retain only transcripts corresponding to QTL genes.
+qtl_tx_ids <- qtl_transcripts$target_id
+
+qtl_countData_tx <- countData_tx[
+  rownames(countData_tx) %in% qtl_tx_ids,
+  ,
+  drop = FALSE
+]
+
+# Arrange transcript annotation in the same order as the transcript count matrix.
+qtl_transcripts <- qtl_transcripts[
+  match(rownames(qtl_countData_tx), qtl_transcripts$target_id),
+]
+
+qtl_transcripts$gene_id <- as.character(qtl_transcripts$gene_id)
+
+qtl_transcripts <- qtl_transcripts %>%
+  dplyr::select(gene_id, target_id)
+
+
+# Construct DESeq2 dataset
+
+dds_tx <- DESeqDataSetFromMatrix(
+  countData = qtl_countData_tx,
+  colData = colData,
+  design = ~ Replicate:Background + Background + Allele + Time
+)
+
+# Filter transcripts with at least 10 counts in at least three samples.
+smallestGroupSize <- 3
+
+keep_tx <- rowSums(counts(dds_tx) >= 10) >= smallestGroupSize
+
+dds_tx <- dds_tx[keep_tx, ]
+
+# Perform differential expression analysis.
+dds_tx <- DESeq(dds_tx)
+
+# Obtain normalized transcript counts
+norm_counts_tx <- counts(
+  dds_tx,
+  normalized = TRUE
+)
+
+
+# Contrast expression between tolerant and sensitive alleles
+# Positive log2 fold changes indicate higher transcript abundance in the tolerant haplotype
+allele_tx <- results(
+  dds_tx,
+  contrast = c("Allele", "tolerant", "sensitive")
+)
+
+# Add gene and transcript identifiers to the results.
+allele_tx_all <- allele_tx %>%
+  as.data.frame() %>%
+  tibble::rownames_to_column("target_id") %>%
+  left_join(
+    qtl_transcripts,
+    by = "target_id"
+  ) %>%
+  dplyr::select(
+    gene_id,
+    target_id,
+    everything()
+  )
+
+# Contrast expression between no treatment and 4 hrs post treatment
+# Positive log2 fold changes indicate higher transcript abundance at 4 hrs
+time_4_vs_0  <- results(dds_tx,contrast=c("Time","4","0"))
+
+time_4_vs_0_results <- time_4_vs_0 %>%
+  as.data.frame() %>%
+  tibble::rownames_to_column("target_id") %>%
+  left_join(
+    qtl_transcripts,
+    by = "target_id"
+  ) %>%
+  dplyr::select(
+    gene_id,
+    target_id,
+    everything()
+  )
+
+
+
+
+# Contrast expression between no treatment and 1 hr post treatment
+# Positive log2 fold changes indicate higher transcript abundance at 1 hr
+time_1_vs_0 <- results(dds_tx,contrast=c("Time","1","0"))
+
+time_1_vs_0_results <- time_1_vs_0 %>%
+  as.data.frame() %>%
+  tibble::rownames_to_column("target_id") %>%
+  left_join(
+    qtl_transcripts,
+    by = "target_id"
+  ) %>%
+  dplyr::select(
+    gene_id,
+    target_id,
+    everything()
+  )
