@@ -1,4 +1,4 @@
-ssetwd("~/Documents/manuscripts/XQTL/G3_submission/github/final/XQTL-mapping/data-files")
+setwd("~/Documents/manuscripts/XQTL/G3_submission/github/final/XQTL-mapping/data-files")
 library(tidyverse)
 
 #full list of 2701 alternate alleles
@@ -60,9 +60,9 @@ pull(variant.tbl,functional) %>% table() %>% sort(decreasing=TRUE)
 #make the graph
 ggplot(variant.tbl,aes(variant_type,fill=functional)) + geom_bar() +
   scale_fill_manual(values=c("#18dbbe","#2d3d3b")) + theme_classic() +
-  xlab("") + theme(axis.text.x=element_text(angle=90,hjust=1)) +
-  ylab("candidate variant count\n")
-ggsave("variant_effects.pdf",height=3,width=3)
+  xlab("") + theme(axis.text.x=element_text(angle=45,hjust=1),legend.position="none") +
+  ylab("variant count\n")
+ggsave("variant_effects.pdf",height=2,width=2)
 
 #make a table describing whether different types of effects are observed in each gene 
 gene.impacts <- filter(merged, Consequence != "intergenic_variant") %>% select(SYMBOL,Consequence)  %>% distinct() %>% mutate(dummy="yes") %>% pivot_wider(names_from = Consequence,values_from = dummy, values_fill = "no") 
@@ -74,28 +74,17 @@ gene.impacts<- select(gene.impacts, -`intron_variant&non_coding_transcript_varia
 #fix gene name for sph242
 gene.impacts$SYMBOL[gene.impacts$SYMBOL == "CG40160"] <- "Sph242"
 
-#add row for CR41623
-names(gene.impacts)
+#add rows for missing genes
+gene.impacts <- rbind(gene.impacts, tibble(SYMBOL = c("Alg-2","CR46123","CR46250","CR46482","CR45177","CR45180","CR45182","CR46482","Parp1"),intron_variant = rep("no",9), upstream_gene_variant = rep("no",9), 
+                 downstream_gene_variant = rep("no",9), synonymous_variant = rep("no",9), non_coding_transcript_exon_variant = rep("no",9),
+                 `5_prime_UTR_variant` = rep("no",9), `3_prime_UTR_variant` = rep("no",9), missense_variant = rep("no",9)))
 
-gene.impacts <- rbind(gene.impacts, tibble(SYMBOL = "CR46123",intron_variant = "no", upstream_gene_variant = "no", 
-                 downstream_gene_variant = "no", synonymous_variant = "no", non_coding_transcript_exon_variant = "no",
-                 `5_prime_UTR_variant` = "no", `3_prime_UTR_variant` = "no", missense_variant = "no"))
-
-#add information about differential expression
-gene.impacts$DEG <- "not DEG"
-gene.impacts$DEG[gene.impacts$SYMBOL == "Pzl"] <- "up in B7"
-gene.impacts$DEG[gene.impacts$SYMBOL == "l(3)80Fg"] <- "up in B7"
-gene.impacts$DEG[gene.impacts$SYMBOL == "spok"] <- "up in B7"
-gene.impacts$DEG[gene.impacts$SYMBOL == "lovit"] <- "up in B7"
-gene.impacts$DEG[gene.impacts$SYMBOL == "CR42650"] <- "up in B7"
-gene.impacts$DEG[gene.impacts$SYMBOL == "Pzl"] <- "up in B7"
-gene.impacts$DEG[gene.impacts$SYMBOL == "Myo81F"] <- "up in B6"
-gene.impacts$DEG[gene.impacts$SYMBOL == "Dbp80"] <- "up in B6"
-gene.impacts$DEG[gene.impacts$SYMBOL == "Sph242"] <- "up in B6"
-gene.impacts$DEG[gene.impacts$SYMBOL == "CR46123"] <- "up in B6"
 
 #now we have to pivot long again to make the graph
 gene.impacts <- pivot_longer(gene.impacts, !SYMBOL, names_to ="impact",values_to = "fill")
+gene.impacts$facet <- "variants"
+
+
 
 #cleanup and reorder names
 gene.impacts$impact <- gsub("3_prime","3'",gene.impacts$impact)
@@ -105,21 +94,34 @@ gene.impacts$impact <- gsub("_gene","",gene.impacts$impact)
 gene.impacts$impact <- gsub("_UTR","-UTR",gene.impacts$impact)
 gene.impacts$impact <- gsub("non_coding_transcript_exon","ncRNA-transcript",gene.impacts$impact)
 levels(as.factor(gene.impacts$impact))
-gene.impacts$impact <- factor(gene.impacts$impact, levels=c("missense","synonymous","5'-UTR","3'-UTR","ncRNA-transcript","intron","upstream","downstream","DEG"))
-gene.impacts$fill <- factor(gene.impacts$fill, levels=c("no","yes","not DEG","up in B6","up in B7"))
+gene.impacts$impact <- factor(gene.impacts$impact, levels=c("missense","synonymous","5'-UTR","3'-UTR","ncRNA-transcript","intron","upstream","downstream"))
+#gene.impacts$fill <- factor(gene.impacts$fill, levels=c("no","yes","not DEG","up in B6","up in B7"))
 
 #make a variable to describe facets
-gene.impacts$facet <- "variants"
-gene.impacts$facet[gene.impacts$impact=="DEG"] <- "DEG"
-gene.impacts$facet <- factor(gene.impacts$facet, levels=c("variants","DEG"))
+
+#gene.impacts$facet <- factor(gene.impacts$facet, levels=c("variants","expression"))
 
 #now we can make a tile graph relating the presence of different types of variants to genes within the QTL
 ggplot(gene.impacts, aes(x=impact,y=SYMBOL,fill=fill))+  
-  geom_tile() + theme_classic() +
+  geom_tile(height=0.9,width=0.9) + theme_classic() +
   facet_wrap(~facet,scales="free_x",space="free_x")+
-  theme(axis.text.x=element_text(angle=90,hjust=1),axis.text.y=element_text(face="italic")) +
-  scale_fill_manual(values=c("#332f2c","#18dbbe","#2d3d3b","#338a7d","#Db2f18")) +
-  xlab("") + ylab("")
-ggsave("impacted_genes.pdf",height=4.5,width=4)
+  theme(axis.text.x=element_text(angle=45,hjust=1),axis.text.y=element_text(face="italic"),legend.position="bottom") +
+  scale_fill_manual(values=c("#332f2c","#18dbbe"))+
+  xlab("") + ylab("") +
+  force_panelsizes(rows=unit(3.2,"inch"),cols=unit(1.2,"inch"))
+ggsave("impacted_genes.pdf",height=5.5,width=2)
 
 
+#import file with info about differential expression of QTL genes
+exp <- read_delim("QTL_expression.txt",delim="\t",col_names=TRUE)
+exp$impact <- factor(exp$impact)
+exp$impact <- relevel(exp$impact, ref="DEG")
+
+ggplot(exp, aes(x=impact,y=SYMBOL,fill=fill))+  
+  geom_tile(height=0.9,width=0.9) + theme_classic() +
+  facet_wrap(~facet,scales="free_x",space="free_x")+
+  theme(axis.text.x=element_text(angle=45,hjust=1),axis.text.y=element_blank(),axis.ticks.y=element_blank(),legend.position="bottom") +
+  scale_fill_gradient2(low = "#338a7d", mid="grey95", high = "#Db2f18",na.value = "transparent") +
+  xlab("") + ylab("")+
+  force_panelsizes(rows=unit(3.2,"inch"),cols=unit(1.2,"inch"))
+ggsave("expression.pdf",height=5.5,width=2)
