@@ -1,5 +1,5 @@
 # Xray-xQTL
-this respository includes all scripts required for QTL analysis of Xray tolerance in Drosophila, as well as associated RNA-seq data of radiotolerant and radiosensitive strains. The scripts are described more completely below.
+this respository includes all scripts required for QTL analysis of Xray tolerance in Drosophila, associated RNA-seq data of radiotolerant and radiosensitive strains and statistical analysis of knockdown phenotypes. The scripts are described more completely below.
 
 # xQTL analysis:
 
@@ -51,5 +51,9 @@ haplotype_map_pairs.R visualizes the haplotype relationships between RIL pairs s
 Input files for DESeq and WGCNA analyses of gene expression are in the RNA-seq/data/WGCNA folder. These files quantify transcript abundance for all samples generated through kallisto alignment to the dm6 transcriptome. They are required to run the DESeq.R and WGCNA.R scripts. The WGCNA.R script also requires FLYBASE-tx2gn-FULL.csv (relates transcript counts to gene counts) and gene_expression_dataframe.csv (metadata for expression analyses.
 
 Input files for GO analyses are in RNA-seq/data/GO analysis. These are lists of genes in QTL containing modules that can be analyzed for GO enrichment using GO_enrichment.R
+
+# 6) Radiosensitivity of candidate gene knock downs. 
+
+Data and scripts for two different drivers is provided, Act-Gal4 and Da-Gal4. Raw data are in the data-files subfolder, whereas the Rscript for statistical analysis and graphing is in R-scripts subfolder
 
 
